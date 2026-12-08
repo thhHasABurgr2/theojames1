@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Theophilus James, a Georgia Tech electrical engineering student building avionics, circuits, and electromechanical systems.">
+  <meta name="theme-color" content="#101b18">
+  <title>Theophilus James | Engineering Portfolio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="viewer.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="dark header-band">
+    <header class="wrap site-header">
+      <a class="wordmark" href="./"><span class="monogram" aria-hidden="true">TJ</span><span>Theophilus James</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#work">Projects</a>
+        <a href="#board-viewer">3D viewer</a>
+      </nav>
+    </header>
+  </div>
+  <main id="main">
+    <div class="dark masthead">
+      <section class="wrap hero" aria-labelledby="intro-title">
+        <div class="intro">
+          <p class="label intro-label">Georgia Tech · Electrical Engineering</p>
+          <h1 id="intro-title">Theophilus<br><em>James.</em></h1>
+          <p class="intro-summary">I build circuits, flight controls, and electromechanical systems, from compact avionics boards to robots that swim.</p>
+          <div class="intro-actions">
+            <a class="button primary" href="#work">Explore projects</a>
+          </div>
+        </div>
+        <section class="viewer" id="board-viewer" aria-labelledby="viewer-title">
+          <div class="viewer-top">
+            <h2 id="viewer-title"><span class="viewer-icon" aria-hidden="true">◇</span> 3D board viewer</h2>
+            <span class="viewer-kind" id="viewer-kind">Demo model</span>
+          </div>
+          <div class="viewport" id="viewport">
+            <canvas id="board" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom." aria-describedby="viewer-hint">An interactive preview of a circuit board.</canvas>
+            <span class="axis" aria-hidden="true"><i></i><i></i><i></i><b>XYZ</b></span>
+            <span class="viewer-hint" id="viewer-hint">Drag to rotate · Scroll or pinch to zoom</span>
+            <div class="viewer-controls" aria-label="Viewer controls">
+              <button type="button" data-view="out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" data-view="in" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" data-view="reset" title="Reset view" aria-label="Reset view">⟲</button>
+            </div>
+          </div>
+          <div class="viewer-bottom">
+            <div class="model-caption">
+              <strong id="model-name">Sample PCB</strong>
+              <span id="viewer-status" role="status">Try a local STL. Files stay on your device.</span>
+            </div>
+            <input class="visually-hidden" id="stl-input" type="file" accept=".stl,model/stl,application/sla" tabindex="-1" aria-label="Choose an STL file">
+            <button class="demo-button" id="show-demo" type="button" hidden>Show demo</button>
+            <button class="file-button" id="open-stl" type="button">Open STL</button>
+          </div>
+          <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open an STL.</p></noscript>
+        </section>
+      </section>
+    </div>
+
+  <section class="wrap section work" id="work" aria-labelledby="work-title">
+    <div class="section-heading">
+      <h2 id="work-title">Selected work<span>.</span></h2>
+      <p>Projects from the lab, the flight line, and my workbench.</p>
+    </div>
+    <article class="featured" id="cobra">
+      <div class="featured-copy">
+        <p class="label">GT Supersonics · Flight controls</p>
+        <h3>Cobra test aircraft</h3>
+        <p>Cobra is a 3D-printed test aircraft for developing avionics and flight controls at Georgia Tech.</p>
+      </div>
+      <div class="featured-notes">
+        <h4>My contributions</h4>
+        <ul>
+          <li>Led aircraft manufacturing and testing.</li>
+          <li>Directed six-degree-of-freedom flight dynamics and propulsion modeling, and worked on inertia and AVL analysis.</li>
+          <li>Designed, calibrated, and tested a strain-gauge stand for measuring electric ducted fan thrust.</li>
+        </ul>
+      </div>
+    </article>
+    <div class="project-grid">
+      <article class="project" id="ethernet-switch">
+        <p class="label">Yellow Jackets Space Program · Avionics</p>
+        <h3>Avionics Ethernet switch</h3>
+        <p>A four-port, 100 Mbps switch for a tight avionics package. I designed the PCB, routed the differential pairs, and brought up and tested the board.</p>
+        <details>
+          <summary>Project details</summary>
+          <p>I selected the Ethernet ICs, PHYs, and magnetics, then simulated the power regulation, decoupling, and protection circuits.</p>
+        </details>
+      </article>
+      <article class="project" id="robotic-swimmers">
+        <p class="label">Environmental Fluid Mechanics Lab · Research</p>
+        <h3>Soft robotic swimmers</h3>
+        <p>I developed magnetically coupled fin actuation and embedded electronics for underwater robots, then tested fin motion both dry and in water.</p>
+        <details>
+          <summary>Project details</summary>
+          <p>I worked on inertial heading estimation and used frequency analysis and notch filters to reduce interference from rotating drivetrain magnets.</p>
+        </details>
+      </article>
+      <article class="project" id="ducted-fan">
+        <p class="label">Analog instrumentation · In development</p>
+        <h3>Capacitive thrust sensor</h3>
+        <p>I'm co-developing a load cell for electric ducted fans. A spring-loaded plate converts thrust into a differential capacitance change.</p>
+        <details>
+          <summary>Project details</summary>
+          <p>My focus is the oscillator and automatic gain control that provide stable excitation for the sensor, including simulation and bench prototyping.</p>
+        </details>
+      </article>
+      <article class="project" id="brushless-motor">
+        <p class="label">Electromechanical design · In development</p>
+        <h3>Custom brushless motor</h3>
+        <p>I'm exploring stator and rotor geometries for a propeller-drive BLDC motor, with a 1,200 rpm/V target and an emphasis on winding and assembly.</p>
+        <details>
+          <summary>Project details</summary>
+          <p>I'm using Ansys Maxwell and FEMM to compare candidate geometries and slot and pole counts.</p>
+        </details>
+      </article>
+      <article class="project" id="simple-auv">
+        <p class="label">ECE 1100 · Underwater robotics</p>
+        <h3>Simple autonomous underwater vehicle</h3>
+        <p>A small prototype with an ESP32, a propeller for thrust, and homemade push-pull solenoids to move the steering fins.</p>
+        <details>
+          <summary>Project details</summary>
+          <p>Pool testing exposed cracks and uneven sealing on the first enclosure. I also tested a PWM ramp to manage the current surge when reversing the solenoids.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  </main>
+  <footer class="dark">
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="./"><span class="monogram" aria-hidden="true">TJ</span><span>Theophilus James</span></a>
+    </div>
+  </footer>
+</body>
+</html>
