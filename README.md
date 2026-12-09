@@ -24,6 +24,10 @@ For an uploaded clip, use `<video class="project-media" src="assets/my-clip.mp4"
 
 ## Add a board
 
-Put the STL in `assets/`. On the `<canvas id="board">` element in `index.html`, add `data-model="assets/your-board.stl"` and `data-model-name="Your board name"`. The viewer loads that model when the page opens. Visitors can also open a local STL without sending it to the server.
+Put your STL or STEP file in `assets/`. On the `<canvas id="board">` element in `index.html`, add `data-model="assets/your-board.step"` and `data-model-name="Your board name"`. The viewer loads that model when the page opens. Visitors can also open a local STL or STEP file without sending it to the server.
 
-The viewer reads binary and ASCII STL files up to 32 MB and 500,000 triangles. Its Canvas fallback supports up to 50,000 triangles.
+The viewer reads binary and ASCII STL and STEP (`.step` or `.stp`) files up to 32 MB and 500,000 display triangles. Its Canvas fallback supports up to 50,000 triangles.
+
+## STEP importer
+
+The browser loads Open CASCADE only when it opens a STEP model. The unmodified JavaScript and WebAssembly files come from [occt-import-js 0.0.23](https://www.npmjs.com/package/occt-import-js/v/0.0.23). See its [corresponding source](https://github.com/kovacsv/occt-import-js/tree/0.0.23), including the Open CASCADE submodule, and the [importer license](license.occt-import-js.txt) and [Open CASCADE license and exception](license.occt.txt).

@@ -1,5 +1,6 @@
-import { demoBoard, maxStlBytes, readStl } from "./mesh.mjs";
+import { demoBoard, maxModelBytes, readStl } from "./mesh.mjs";
 
+const perspectiveDepth = .24;
 const vertexSource = [
   "attribute vec3 position, normal, color;",
   "uniform mat3 rotation;",
@@ -10,7 +11,7 @@ const vertexSource = [
   "  vec3 n = normalize(rotation * normal);",
   "  float diffuse = max(dot(n, normalize(vec3(-0.35, 0.52, 1.0))), 0.0);",
   "  shade = color * (0.52 + 0.52 * diffuse);",
-  "  gl_Position = vec4(p.xy * scale, -p.z * 0.35, 1.0 - p.z * 0.24);",
+  "  gl_Position = vec4(p.xy * scale, -p.z * 0.35, 1.0 - p.z * " + perspectiveDepth + ");",
   "}",
 ].join("\n");
 const fragmentSource = [
@@ -94,7 +95,7 @@ function canvasRenderer(context) {
       for (const { points, color } of faces) {
         context.beginPath();
         for (const [x, y, z] of points) {
-          const perspective = scale / (1 - z * .24);
+          const perspective = scale / (1 - z * perspectiveDepth);
           context.lineTo(width / 2 + x * perspective, height / 2 - y * perspective);
         }
         context.closePath();
@@ -105,14 +106,57 @@ function canvasRenderer(context) {
   };
 }
 
+function readStep(buffer, signal) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const worker = new Worker(new URL("./step-worker.js", import.meta.url));
+    const timeout = setTimeout(() => finish(new Error("STEP conversion took too long. Try a smaller model.")), 50_000);
+    const abort = () => finish(signal.reason);
+
+    function finish(error, model) {
+      clearTimeout(timeout);
+      signal.removeEventListener("abort", abort);
+      worker.terminate();
+      if (error) reject(error);
+      else resolve(model);
+    }
+
+    signal.addEventListener("abort", abort, { once: true });
+    worker.onmessage = ({ data }) => finish(data.error ? new Error(data.error) : null, data.model);
+    worker.onerror = () => finish(new Error("The browser could not start the STEP importer."));
+    try {
+      worker.postMessage(buffer, [buffer]);
+    } catch (error) {
+      finish(error);
+    }
+  });
+}
+
+function modelFormat(filename) {
+  if (/\.stl$/i.test(filename)) return "STL";
+  if (/\.(?:step|stp)$/i.test(filename)) return "STEP";
+  return null;
+}
+
+function projectedRadius(mesh) {
+  let maxSquaredRadius = 0;
+  for (let index = 0; index < mesh.length; index += 9) {
+    const x = mesh[index], y = mesh[index + 1], z = mesh[index + 2];
+    maxSquaredRadius = Math.max(maxSquaredRadius, x * x + y * y + z * z);
+  }
+  // Project the enclosing sphere so the entire model fits at any initial orientation.
+  return Math.sqrt(maxSquaredRadius / (1 - perspectiveDepth ** 2 * maxSquaredRadius));
+}
+
 const canvas = document.querySelector("#board");
 const viewport = document.querySelector("#viewport");
-const input = document.querySelector("#stl-input");
-const openButton = document.querySelector("#open-stl");
+const input = document.querySelector("#model-input");
+const openButton = document.querySelector("#open-model");
 const demoButton = document.querySelector("#show-demo");
 const name = document.querySelector("#model-name");
 const kind = document.querySelector("#viewer-kind");
 const status = document.querySelector("#viewer-status");
+const demoStatus = "Try an STL or STEP file. Files stay on your device.";
 
 function announce(message, error = false) {
   status.textContent = message;
@@ -124,11 +168,11 @@ function runViewer() {
   let renderer = gl ? webGlRenderer(gl) : canvasRenderer(canvas.getContext("2d"));
   const initialPose = { angle: -.47, tilt: .68, zoom: 1 };
   let { angle, tilt, zoom } = initialPose;
-  let raf = 0, request = 0;
+  let raf = 0, importController;
   const pointers = new Map();
   const gain = 1.15;
   const demo = demoBoard();
-  let currentModel;
+  let currentModel, modelRadius;
 
   function frame() {
     raf = 0;
@@ -140,7 +184,10 @@ function runViewer() {
     const c = Math.cos(angle), s = Math.sin(angle);
     const p = Math.cos(tilt), q = Math.sin(tilt);
     const rotation = new Float32Array([c, p * s, q * s, -s, p * c, q * c, 0, -q, p]);
-    renderer.draw(width, height, rotation, Math.min(width * .39, height * .51) * zoom);
+    const fit = currentModel === demo
+      ? Math.min(width * .39, height * .51)
+      : Math.min(width, height) * .41 / modelRadius;
+    renderer.draw(width, height, rotation, fit * zoom);
   }
 
   function schedule() {
@@ -160,6 +207,7 @@ function runViewer() {
   function applyModel(model, label, tag, message) {
     renderer.load(model);
     currentModel = model;
+    modelRadius = projectedRadius(model.mesh);
     name.textContent = label;
     kind.textContent = tag;
     demoButton.hidden = model === demo;
@@ -168,37 +216,42 @@ function runViewer() {
   }
 
   function showDemo() {
-    request++;
-    applyModel(demo, "Sample PCB", "Demo model", "Try a local STL. Files stay on your device.");
+    importController?.abort();
+    applyModel(demo, "Sample PCB", "Demo model", demoStatus);
   }
 
-  async function loadStl(getBuffer, filename, tag) {
-    const ticket = ++request;
-    announce("Opening STL…");
+  async function loadModel(getBuffer, filename, format, tag) {
+    importController?.abort();
+    importController = new AbortController();
+    const { signal } = importController;
+    announce(format === "STEP" ? "Converting STEP for preview…" : "Opening STL…");
     try {
-      const buffer = await getBuffer();
-      if (ticket !== request) return;
-      const model = readStl(buffer);
+      const buffer = await getBuffer(signal);
+      if (signal.aborted) return;
+      if (buffer.byteLength > maxModelBytes) throw new Error("Choose a model up to 32 MB.");
+      const model = format === "STEP" ? await readStep(buffer, signal) : readStl(buffer);
+      if (signal.aborted) return;
       const count = new Intl.NumberFormat().format(model.triangles);
       applyModel(model, filename, tag, count + (model.triangles === 1 ? " triangle" : " triangles"));
     } catch (error) {
-      if (ticket === request) announce(error.message, true);
+      if (!signal.aborted) announce(error.message, true);
     }
   }
 
   function openFile(file) {
     if (!file) return;
-    if (!/\.stl$/i.test(file.name)) {
-      request++;
-      announce("Choose a file ending in .stl.", true);
+    const format = modelFormat(file.name);
+    if (!format) {
+      importController?.abort();
+      announce("Choose a file ending in .stl, .step, or .stp.", true);
       return;
     }
-    if (file.size > maxStlBytes) {
-      request++;
-      announce("Choose an STL smaller than 32 MB.", true);
+    if (file.size > maxModelBytes) {
+      importController?.abort();
+      announce("Choose a model up to 32 MB.", true);
       return;
     }
-    void loadStl(() => file.arrayBuffer(), file.name, "Local STL");
+    void loadModel(() => file.arrayBuffer(), file.name, format, "Local " + format);
   }
 
   function pointerDistance() {
@@ -260,7 +313,7 @@ function runViewer() {
   canvas.addEventListener("webglcontextrestored", () => {
     renderer = webGlRenderer(gl);
     renderer.load(currentModel);
-    announce(currentModel === demo ? "Try a local STL. Files stay on your device." : "3D view restored.");
+    announce(currentModel === demo ? demoStatus : "3D view restored.");
     schedule();
   });
   openButton.addEventListener("click", () => input.click());
@@ -288,11 +341,17 @@ function runViewer() {
 
   // Set data-model and data-model-name on the canvas to feature a hosted board.
   if (canvas.dataset.model) {
-    void loadStl(async () => {
-      const response = await fetch(canvas.dataset.model);
-      if (!response.ok) throw new Error("The portfolio model could not be opened.");
-      return response.arrayBuffer();
-    }, canvas.dataset.modelName || "Portfolio PCB", "Portfolio model");
+    const modelUrl = new URL(canvas.dataset.model, document.baseURI);
+    const format = modelFormat(modelUrl.pathname);
+    if (format) {
+      void loadModel(async signal => {
+        const response = await fetch(modelUrl, { signal });
+        if (!response.ok) throw new Error("The portfolio model could not be opened.");
+        return response.arrayBuffer();
+      }, canvas.dataset.modelName || "Portfolio PCB", format, "Portfolio model");
+    } else {
+      announce("The portfolio model needs an STL or STEP file.", true);
+    }
   }
 }
 

@@ -53,13 +53,13 @@
           <div class="viewer-bottom">
             <div class="model-caption">
               <strong id="model-name">Sample PCB</strong>
-              <span id="viewer-status" role="status">Try a local STL. Files stay on your device.</span>
+              <span id="viewer-status" role="status">Try an STL or STEP file. Files stay on your device.</span>
             </div>
-            <input class="visually-hidden" id="stl-input" type="file" accept=".stl,model/stl,application/sla" tabindex="-1" aria-label="Choose an STL file">
+            <input class="visually-hidden" id="model-input" type="file" accept=".stl,.step,.stp,model/stl,model/step,application/sla" tabindex="-1" aria-label="Choose an STL or STEP file">
             <button class="demo-button" id="show-demo" type="button" hidden>Show demo</button>
-            <button class="file-button" id="open-stl" type="button">Open STL</button>
+            <button class="file-button" id="open-model" type="button">Open model</button>
           </div>
-          <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open an STL.</p></noscript>
+          <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open a model.</p></noscript>
         </section>
       </section>
     </div>

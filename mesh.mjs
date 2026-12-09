@@ -1,5 +1,6 @@
-export const maxStlBytes = 32 * 1024 * 1024;
+export const maxModelBytes = 32 * 1024 * 1024;
 const maxTriangles = 500_000;
+const modelColor = [.34, .77, .58];
 
 export function surfaceNormal(a, b, c) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
@@ -9,13 +10,17 @@ export function surfaceNormal(a, b, c) {
   return length ? [x / length, y / length, z / length] : [0, 0, 1];
 }
 
+function writeVertex(mesh, index, point, normal, color) {
+  for (const values of [point, normal, color]) {
+    for (const value of values) mesh[index++] = value;
+  }
+}
+
 function addTriangle(mesh, index, a, b, c, color) {
   const normal = surfaceNormal(a, b, c);
-  for (const vertex of [a, b, c]) {
-    for (const values of [vertex, normal, color]) {
-      for (const value of values) mesh[index++] = value;
-    }
-  }
+  writeVertex(mesh, index, a, normal, color);
+  writeVertex(mesh, index + 9, b, normal, color);
+  writeVertex(mesh, index + 18, c, normal, color);
 }
 
 function readPositions(buffer) {
@@ -56,28 +61,70 @@ function readPositions(buffer) {
   return Float32Array.from(coordinates);
 }
 
-export function readStl(buffer) {
-  if (buffer.byteLength > maxStlBytes) throw new Error("Choose an STL smaller than 32 MB.");
-  const positions = readPositions(buffer);
+function normalizePositions(positionArrays) {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-  for (let index = 0; index < positions.length; index++) {
-    const coordinate = positions[index];
-    if (!Number.isFinite(coordinate)) throw new Error("The STL contains invalid coordinates.");
-    const axis = index % 3;
-    low[axis] = Math.min(low[axis], coordinate);
-    high[axis] = Math.max(high[axis], coordinate);
+  for (const positions of positionArrays) {
+    for (let index = 0; index < positions.length; index++) {
+      const coordinate = positions[index];
+      if (!Number.isFinite(coordinate)) throw new Error("The model contains invalid coordinates.");
+      const axis = index % 3;
+      low[axis] = Math.min(low[axis], coordinate);
+      high[axis] = Math.max(high[axis], coordinate);
+    }
   }
   const size = Math.max(...high.map((extent, index) => extent - low[index]));
-  if (!size) throw new Error("The STL does not contain a model with measurable dimensions.");
-  const center = high.map((extent, index) => (extent + low[index]) / 2);
-  for (let index = 0; index < positions.length; index++) {
-    positions[index] = 2 * (positions[index] - center[index % 3]) / size;
+  if (size <= 0 || !Number.isFinite(size)) throw new Error("The file does not contain a model with measurable dimensions.");
+  const center = high.map((extent, index) => low[index] + (extent - low[index]) / 2);
+  for (const positions of positionArrays) {
+    for (let index = 0; index < positions.length; index++) {
+      positions[index] = 2 * ((positions[index] - center[index % 3]) / size);
+    }
   }
+}
+
+export function readStl(buffer) {
+  if (buffer.byteLength > maxModelBytes) throw new Error("Choose a model up to 32 MB.");
+  const positions = readPositions(buffer);
+  normalizePositions([positions]);
   const triangles = positions.length / 9;
   const mesh = new Float32Array(triangles * 27);
   for (let index = 0; index < positions.length; index += 9) {
     addTriangle(mesh, index * 3, positions.subarray(index, index + 3),
-      positions.subarray(index + 3, index + 6), positions.subarray(index + 6, index + 9), [.34, .77, .58]);
+      positions.subarray(index + 3, index + 6), positions.subarray(index + 6, index + 9), modelColor);
+  }
+  return { mesh, triangles };
+}
+
+export function readStepMesh(result) {
+  if (!result.success) throw new Error("This file could not be read as STEP.");
+  const parts = result.meshes.filter(part => part.index.array.length);
+  const triangles = parts.reduce((count, part) => count + part.index.array.length / 3, 0);
+  if (!triangles) throw new Error("This STEP file has no surfaces to display.");
+  if (triangles > maxTriangles) throw new Error("This STEP model exceeds 500,000 triangles after conversion.");
+  normalizePositions(parts.map(part => part.attributes.position.array));
+  const mesh = new Float32Array(triangles * 27);
+  let offset = 0;
+  for (const part of parts) {
+    const positions = part.attributes.position.array;
+    const normals = part.attributes.normal?.array;
+    const indices = part.index.array;
+    const faces = part.brep_faces ?? [];
+    let faceIndex = 0;
+    for (let index = 0; index < indices.length; index += 3) {
+      const triangle = index / 3;
+      while (faces[faceIndex]?.last < triangle) faceIndex++;
+      const face = faces[faceIndex];
+      const faceColor = face?.first <= triangle ? face.color : undefined;
+      const color = faceColor ?? part.color ?? modelColor;
+      const vertices = [indices[index] * 3, indices[index + 1] * 3, indices[index + 2] * 3];
+      const points = vertices.map(vertex => positions.slice(vertex, vertex + 3));
+      const normal = surfaceNormal(points[0], points[1], points[2]);
+      for (const [i, vertex] of vertices.entries()) {
+        const smoothNormal = normals?.slice(vertex, vertex + 3);
+        writeVertex(mesh, offset, points[i], smoothNormal ?? normal, color);
+        offset += 9;
+      }
+    }
   }
   return { mesh, triangles };
 }
