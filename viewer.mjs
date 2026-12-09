@@ -1,4 +1,4 @@
-import { demoBoard, maxModelBytes, readStl } from "./mesh.mjs";
+import { demoBoard, maxModelBytes, readStl } from "./mesh.mjs?v=2";
 
 const perspectiveDepth = .24;
 const vertexSource = [
@@ -109,7 +109,7 @@ function canvasRenderer(context) {
 function readStep(buffer, signal) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
-    const worker = new Worker(new URL("./step-worker.js", import.meta.url));
+    const worker = new Worker(new URL("./step-worker.js?v=2", import.meta.url));
     const timeout = setTimeout(() => finish(new Error("STEP conversion took too long. Try a smaller model.")), 50_000);
     const abort = () => finish(signal.reason);
 
@@ -150,8 +150,8 @@ function projectedRadius(mesh) {
 
 const canvas = document.querySelector("#board");
 const viewport = document.querySelector("#viewport");
-const input = document.querySelector("#model-input");
-const openButton = document.querySelector("#open-model");
+const input = document.querySelector("#stl-input");
+const openButton = document.querySelector("#open-stl");
 const demoButton = document.querySelector("#show-demo");
 const name = document.querySelector("#model-name");
 const kind = document.querySelector("#viewer-kind");

@@ -2,7 +2,7 @@ importScripts("./occt-import-js.js");
 
 self.onmessage = async ({ data: buffer }) => {
   try {
-    const { readStepMesh } = await import("./mesh.mjs");
+    const { readStepMesh } = await import("./mesh.mjs?v=2");
     const occt = await occtimportjs({
       locateFile: path => new URL(path, self.location.href).href,
       print: () => {},
