@@ -12,6 +12,8 @@ Upload the board photo and STEP or STL model to the repository. In `board-media.
 
 The card uses the photo when available and otherwise renders the CAD model. The board page can show both. Add project notes to the matching HTML file. The general viewer on `boards.html` also opens files from the visitor’s device.
 
+The 24-24 converter entry also has a `previewMesh` file generated from its STEP assembly to speed up loading. If you replace that STEP file, clear the old `previewMesh` field or replace it with a mesh generated from the new file.
+
 The viewer reads binary and ASCII STL and STEP (`.step` or `.stp`) files up to 32 MB and 500,000 display triangles. The Canvas fallback supports up to 50,000 triangles.
 
 ## Add project media or replace the résumé

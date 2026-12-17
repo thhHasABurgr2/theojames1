@@ -178,12 +178,32 @@ function readModel(buffer, format, signal) {
   return format === "STEP" ? readStep(buffer, signal) : readStl(buffer);
 }
 
-export async function drawBoardThumbnail(canvas, path) {
+async function readHostedModel(url, previewMesh, format, signal) {
+  if (previewMesh && typeof DecompressionStream === "function") {
+    try {
+      const response = await fetch(previewMesh, { signal });
+      if (!response.ok) throw new Error("The prepared model could not be opened.");
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      const buffer = await new Response(stream).arrayBuffer();
+      const triangles = buffer.byteLength / (27 * Float32Array.BYTES_PER_ELEMENT);
+      if (!Number.isInteger(triangles) || triangles < 1 || triangles > 500_000) {
+        throw new Error("The prepared model contains invalid geometry.");
+      }
+      return { mesh: new Float32Array(buffer), triangles };
+    } catch (error) {
+      if (signal.aborted) throw error;
+      console.warn("Prepared model unavailable. Opening the CAD file.", error);
+    }
+  }
+  return readModel(await fetchModelBuffer(url, signal), format, signal);
+}
+
+export async function drawBoardThumbnail(canvas, path, previewMesh) {
   const url = new URL(path, document.baseURI);
   const format = modelFormat(url.pathname);
   if (!format) throw new Error("The board needs an STL or STEP file.");
   const signal = AbortSignal.timeout(55_000);
-  const model = await readModel(await fetchModelBuffer(url, signal), format, signal);
+  const model = await readHostedModel(url, previewMesh, format, signal);
   const { renderer } = makeRenderer(canvas);
   const { width, height } = canvas;
   renderer.load(model);
@@ -191,7 +211,7 @@ export async function drawBoardThumbnail(canvas, path) {
     Math.min(width, height) * .44 / projectedRadius(model.mesh));
 }
 
-function runViewer(view, { modelUrl, modelName = "Portfolio PCB" }) {
+function runViewer(view, { modelUrl, modelName = "Portfolio PCB", previewMesh }) {
   const canvas = view.querySelector("#board");
   const viewport = view.querySelector("#viewport");
   const input = view.querySelector("#stl-input");
@@ -259,15 +279,13 @@ function runViewer(view, { modelUrl, modelName = "Portfolio PCB" }) {
     applyModel(demo, "Sample PCB", "Demo model", demoStatus);
   }
 
-  async function loadModel(getBuffer, filename, format, tag) {
+  async function loadModel(getModel, filename, message, tag) {
     importController?.abort();
     importController = new AbortController();
     const { signal } = importController;
-    announce(format === "STEP" ? "Converting STEP for preview…" : "Opening STL…");
+    announce(message);
     try {
-      const buffer = await getBuffer(signal);
-      if (signal.aborted) return;
-      const model = await readModel(buffer, format, signal);
+      const model = await getModel(signal);
       if (signal.aborted) return;
       const count = new Intl.NumberFormat().format(model.triangles);
       applyModel(model, filename, tag, count + (model.triangles === 1 ? " triangle" : " triangles"));
@@ -289,7 +307,12 @@ function runViewer(view, { modelUrl, modelName = "Portfolio PCB" }) {
       announce("Choose a model up to 32 MB.", true);
       return;
     }
-    void loadModel(() => file.arrayBuffer(), file.name, format, "Local " + format);
+    const message = format === "STEP" ? "Converting STEP for preview…" : "Opening STL…";
+    void loadModel(async signal => {
+      const buffer = await file.arrayBuffer();
+      signal.throwIfAborted();
+      return readModel(buffer, format, signal);
+    }, file.name, message, "Local " + format);
   }
 
   function pointerDistance() {
@@ -381,7 +404,8 @@ function runViewer(view, { modelUrl, modelName = "Portfolio PCB" }) {
     const url = new URL(modelUrl, document.baseURI);
     const format = modelFormat(url.pathname);
     if (format) {
-      void loadModel(signal => fetchModelBuffer(url, signal), modelName, format, "Portfolio model");
+      void loadModel(signal => readHostedModel(url, previewMesh, format, signal),
+        modelName, "Loading board model…", "Portfolio model");
     } else {
       announce("The portfolio model needs an STL or STEP file.", true);
     }
