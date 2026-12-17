@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Boards">
+  <meta name="theme-color" content="#fafaf7">
+  <title>Boards | Theophilus James</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="board-media.mjs?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./">Theophilus James</a>
+    <nav aria-label="Main navigation">
+        <a href="./">Home</a>
+        <a href="boards.html" aria-current="page">Boards</a>
+        <a href="resume.html">Résumé</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap page">
+    <header class="page-intro">
+      <h1>Boards</h1>
+    </header>
+    <div class="board-grid">
+      <a class="board-card" href="la125p-breakout.html" data-board-card="la125p-breakout">
+        <span class="board-preview"><span>Preview pending</span></span>
+        <span class="card-copy"><strong>LA125P breakout</strong><span>Current sensing</span></span>
+      </a>
+      <a class="board-card" href="tms-can-node.html" data-board-card="tms-can-node">
+        <span class="board-preview"><span>Preview pending</span></span>
+        <span class="card-copy"><strong>TMS CAN Node</strong><span>Embedded communications</span></span>
+      </a>
+      <a class="board-card" href="24-24-dual-converter.html" data-board-card="24-24-dual-converter">
+        <span class="board-preview"><span>Preview pending</span></span>
+        <span class="card-copy"><strong>24-24 dual converter board</strong><span>Power electronics</span></span>
+      </a>
+    </div>
+    <section class="viewer" id="board-viewer" data-local-viewer aria-labelledby="viewer-title">
+      <div class="viewer-top">
+        <h2 id="viewer-title">3D board viewer</h2>
+        <span class="viewer-kind" id="viewer-kind">Demo model</span>
+      </div>
+      <div class="viewport" id="viewport">
+        <canvas id="board" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom." aria-describedby="viewer-hint">An interactive preview of a circuit board.</canvas>
+        <span class="viewer-hint" id="viewer-hint">Drag to rotate · Scroll or pinch to zoom</span>
+        <div class="viewer-controls" aria-label="Viewer controls">
+          <button type="button" data-view="out" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" data-view="in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" data-view="reset" title="Reset view" aria-label="Reset view">⟲</button>
+        </div>
+      </div>
+      <div class="viewer-bottom">
+        <div class="model-caption">
+          <strong id="model-name">Sample PCB</strong>
+          <span id="viewer-status" role="status">Try an STL or STEP file. Files stay on your device.</span>
+        </div>
+        <input class="visually-hidden" id="stl-input" type="file" accept=".stl,.step,.stp,model/stl,model/step,application/sla" tabindex="-1" aria-label="Choose an STL or STEP file">
+        <button class="demo-button" id="show-demo" type="button" hidden>Show demo</button>
+        <button class="file-button" id="open-stl" type="button">Open model</button>
+      </div>
+      <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open a model.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

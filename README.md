@@ -1,33 +1,23 @@
 # Theophilus James · Engineering portfolio
 
-The site uses static HTML, CSS, and JavaScript. It can publish directly from the repository root on GitHub Pages.
+GitHub Pages publishes the static files from the root of `main`. For a local preview, run `python -m http.server 8000` in this directory and open `http://localhost:8000`.
 
-## GitHub Pages
+## Add a board photo or model
 
-1. Put these files at the root of the repository's `main` branch.
-2. In the repository's **Settings → Pages**, select **Deploy from a branch**.
-3. Select **main** and **/(root)**, then save. GitHub shows the live URL once the build finishes.
+Upload the board photo and STEP or STL model to the repository. In `board-media.mjs`, enter the paths in the board’s `photo` and `model` fields. Leave either field empty if that file is pending. For example:
 
-To preview locally, run `python -m http.server 8000` from this directory and open `http://localhost:8000`.
-
-## Add a project photo or video
-
-In `index.html`, find the project's `<article>` by its title. To add a photo, create an `assets/` directory, upload the photo there, and paste a figure into the article:
-
-```html
-<figure class="project-media">
-  <img src="assets/my-photo.jpg" alt="Describe what the photo shows" loading="lazy">
-</figure>
+```js
+"la125p-breakout": { photo: "assets/la125p.jpg", model: "assets/la125p.step" },
 ```
 
-For an uploaded clip, use `<video class="project-media" src="assets/my-clip.mp4" controls preload="metadata"></video>`. For an embed, paste the provider's iframe inside a `<div class="project-media">` and give the iframe a descriptive title.
+The card uses the photo when available and otherwise renders the CAD model. The board page can show both. Add project notes to the matching HTML file. The general viewer on `boards.html` also opens files from the visitor’s device.
 
-## Add a board
+The viewer reads binary and ASCII STL and STEP (`.step` or `.stp`) files up to 32 MB and 500,000 display triangles. The Canvas fallback supports up to 50,000 triangles.
 
-Put your STL or STEP file in `assets/`. On the `<canvas id="board">` element in `index.html`, add `data-model="assets/your-board.step"` and `data-model-name="Your board name"`. The viewer loads that model when the page opens. Visitors can also open a local STL or STEP file without sending it to the server.
+## Add project media or replace the résumé
 
-The viewer reads binary and ASCII STL and STEP (`.step` or `.stp`) files up to 32 MB and 500,000 display triangles. Its Canvas fallback supports up to 50,000 triangles.
+Find the project’s `<article>` in `index.html`. Paste a photo, video, or embed inside it, using the `project-media` class on its container. Replace `theophilus-james-resume.pdf` to update the résumé page.
 
 ## STEP importer
 
-The browser loads Open CASCADE only when it opens a STEP model. The unmodified JavaScript and WebAssembly files come from [occt-import-js 0.0.23](https://www.npmjs.com/package/occt-import-js/v/0.0.23). See its [corresponding source](https://github.com/kovacsv/occt-import-js/tree/0.0.23), including the Open CASCADE submodule, and the [importer license](license.occt-import-js.txt) and [Open CASCADE license and exception](license.occt.txt).
+Open CASCADE loads only when the browser opens a STEP model. The unmodified JavaScript and WebAssembly files come from [occt-import-js 0.0.23](https://www.npmjs.com/package/occt-import-js/v/0.0.23). See its [corresponding source](https://github.com/kovacsv/occt-import-js/tree/0.0.23), the [importer license](license.occt-import-js.txt), and the [Open CASCADE license and exception](license.occt.txt).

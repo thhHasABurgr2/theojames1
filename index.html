@@ -3,71 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Theophilus James, a Georgia Tech electrical engineering student working on PCB fabrication, flight controls, and electromechanical systems.">
-  <meta name="theme-color" content="#101b18">
-  <title>Theophilus James | Engineering Portfolio</title>
+  <meta name="description" content="Theophilus James is a Georgia Tech electrical engineering student working on PCB fabrication, flight controls, and electromechanical systems.">
+  <meta name="theme-color" content="#fafaf7">
+  <title>Engineering Portfolio | Theophilus James</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="viewer.mjs?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="dark header-band">
-    <header class="wrap site-header">
-      <a class="wordmark" href="./"><span class="monogram" aria-hidden="true">TJ</span><span>Theophilus James</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#work">Projects</a>
-        <a href="#board-viewer">3D viewer</a>
-      </nav>
-    </header>
-  </div>
-  <main id="main">
-    <div class="dark masthead">
-      <section class="wrap hero" aria-labelledby="intro-title">
-        <div class="intro">
-          <p class="label intro-label">Georgia Tech · Electrical Engineering</p>
-          <h1 id="intro-title">Theophilus<br><em>James.</em></h1>
-          <p class="intro-summary">I design and fabricate circuit boards, develop flight controls, and prototype robots that swim.</p>
-          <div class="intro-actions">
-            <a class="button primary" href="#work">Explore projects</a>
-          </div>
-        </div>
-        <section class="viewer" id="board-viewer" aria-labelledby="viewer-title">
-          <div class="viewer-top">
-            <h2 id="viewer-title"><span class="viewer-icon" aria-hidden="true">◇</span> 3D board viewer</h2>
-            <span class="viewer-kind" id="viewer-kind">Demo model</span>
-          </div>
-          <div class="viewport" id="viewport">
-            <canvas id="board" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom." aria-describedby="viewer-hint">An interactive preview of a circuit board.</canvas>
-            <span class="axis" aria-hidden="true"><i></i><i></i><i></i><b>XYZ</b></span>
-            <span class="viewer-hint" id="viewer-hint">Drag to rotate · Scroll or pinch to zoom</span>
-            <div class="viewer-controls" aria-label="Viewer controls">
-              <button type="button" data-view="out" title="Zoom out" aria-label="Zoom out">−</button>
-              <button type="button" data-view="in" title="Zoom in" aria-label="Zoom in">+</button>
-              <button type="button" data-view="reset" title="Reset view" aria-label="Reset view">⟲</button>
-            </div>
-          </div>
-          <div class="viewer-bottom">
-            <div class="model-caption">
-              <strong id="model-name">Sample PCB</strong>
-              <span id="viewer-status" role="status">Try an STL or STEP file. Files stay on your device.</span>
-            </div>
-            <input class="visually-hidden" id="stl-input" type="file" accept=".stl,.step,.stp,model/stl,model/step,application/sla" tabindex="-1" aria-label="Choose an STL or STEP file">
-            <button class="demo-button" id="show-demo" type="button" hidden>Show demo</button>
-            <button class="file-button" id="open-stl" type="button">Open model</button>
-          </div>
-          <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open a model.</p></noscript>
-        </section>
-      </section>
-    </div>
-
-  <section class="wrap section work" id="work" aria-labelledby="work-title">
+  <header class="site-header wrap">
+    <a class="wordmark" href="./">Theophilus James</a>
+    <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Home</a>
+        <a href="boards.html">Boards</a>
+        <a href="resume.html">Résumé</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap page">
+    <section class="page-intro" aria-labelledby="home-title">
+      <p class="eyebrow">Georgia Tech · Electrical Engineering</p>
+      <h1 id="home-title">Theophilus James</h1>
+      <p>I design and fabricate circuit boards, develop flight controls, and prototype robots that swim.</p>
+    </section>
+  <section class="work" id="work" aria-labelledby="work-title">
     <div class="section-heading">
-      <h2 id="work-title">Selected work<span>.</span></h2>
-      <p>Projects from the lab, the flight line, and my workbench.</p>
+      <h2 id="work-title">Selected work</h2>
     </div>
     <article class="featured" id="pcb-manufacturing">
       <div class="featured-copy">
@@ -148,10 +108,5 @@
   </section>
 
   </main>
-  <footer class="dark">
-    <div class="wrap footer-inner">
-      <a class="wordmark" href="./"><span class="monogram" aria-hidden="true">TJ</span><span>Theophilus James</span></a>
-    </div>
-  </footer>
 </body>
 </html>

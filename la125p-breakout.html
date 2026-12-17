@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LA125P breakout">
+  <meta name="theme-color" content="#fafaf7">
+  <title>LA125P breakout | Theophilus James</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="board-media.mjs?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./">Theophilus James</a>
+    <nav aria-label="Main navigation">
+        <a href="./">Home</a>
+        <a href="boards.html" aria-current="location">Boards</a>
+        <a href="resume.html">Résumé</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap page board-detail" data-board-detail="la125p-breakout">
+    <a class="back-link" href="boards.html">All boards</a>
+    <header class="page-intro">
+      <p class="eyebrow">Current sensing</p>
+      <h1>LA125P breakout</h1>
+      <p>A breakout board for the LEM LA 125-P current transducer.</p>
+    </header>
+    <div class="board-detail-media">
+      <p class="media-placeholder">Board photo or STEP model pending.</p>
+    </div>
+    <div class="board-notes"><p>The LA 125-P is a closed-loop Hall-effect transducer for measuring DC, AC, and pulsed currents. The conductor passes through the sensor opening. <a href="https://www.lem.com/en/product-list/la-125p">LEM component reference</a></p></div>
+    <template>
+    <section class="viewer" id="board-viewer" aria-labelledby="viewer-title">
+      <div class="viewer-top">
+        <h2 id="viewer-title">3D board viewer</h2>
+        <span class="viewer-kind" id="viewer-kind">Demo model</span>
+      </div>
+      <div class="viewport" id="viewport">
+        <canvas id="board" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom." aria-describedby="viewer-hint">An interactive preview of a circuit board.</canvas>
+        <span class="viewer-hint" id="viewer-hint">Drag to rotate · Scroll or pinch to zoom</span>
+        <div class="viewer-controls" aria-label="Viewer controls">
+          <button type="button" data-view="out" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" data-view="in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" data-view="reset" title="Reset view" aria-label="Reset view">⟲</button>
+        </div>
+      </div>
+      <div class="viewer-bottom">
+        <div class="model-caption">
+          <strong id="model-name">Sample PCB</strong>
+          <span id="viewer-status" role="status">Try an STL or STEP file. Files stay on your device.</span>
+        </div>
+        <input class="visually-hidden" id="stl-input" type="file" accept=".stl,.step,.stp,model/stl,model/step,application/sla" tabindex="-1" aria-label="Choose an STL or STEP file">
+        <button class="demo-button" id="show-demo" type="button" hidden>Show demo</button>
+        <button class="file-button" id="open-stl" type="button">Open model</button>
+      </div>
+      <noscript><p class="viewer-noscript">Enable JavaScript to rotate the demo or open a model.</p></noscript>
+    </section>
+    </template>
+  </main>
+</body>
+</html>
