@@ -2,12 +2,7 @@
 const boardMedia = {
   "la125p-breakout": { photo: "", model: "" },
   "tms-can-node": { photo: "", model: "" },
-  "24-24-dual-converter": {
-    photo: "",
-    render: "24-24-component-side.png",
-    model: "24-24-dual-converter-v1.step",
-    previewMesh: "24-24-dual-converter-v1.mesh.gz",
-  },
+  "24-24-dual-converter": { photo: "", model: "" },
 };
 
 async function loadPhoto(path, alt) {
