@@ -4,6 +4,7 @@ const boardMedia = {
   "tms-can-node": { photo: "", model: "" },
   "24-24-dual-converter": {
     photo: "",
+    render: "24-24-component-side.png",
     model: "24-24-dual-converter-v1.step",
     previewMesh: "24-24-dual-converter-v1.mesh.gz",
   },
@@ -19,14 +20,14 @@ async function loadPhoto(path, alt) {
 }
 
 async function showThumbnail(card) {
-  const { photo, model, previewMesh } = boardMedia[card.dataset.boardCard];
+  const { photo, render, model, previewMesh } = boardMedia[card.dataset.boardCard];
   const preview = card.querySelector(".board-preview");
-  if (photo) {
+  for (const image of [photo, render].filter(Boolean)) {
     try {
-      preview.replaceChildren(await loadPhoto(photo, ""));
+      preview.replaceChildren(await loadPhoto(image, ""));
       return;
     } catch (error) {
-      console.warn("Board photo unavailable.", error);
+      console.warn("Board image unavailable.", error);
     }
   }
   if (model) {
@@ -74,7 +75,19 @@ async function showBoardMedia(detail) {
 }
 
 const detail = document.querySelector("[data-board-detail]");
-if (detail) void showBoardMedia(detail);
+if (detail) {
+  const panel = detail.querySelector("[data-interactive-model]");
+  if (panel && !panel.open) {
+    function showOnOpen() {
+      if (!panel.open) return;
+      panel.removeEventListener("toggle", showOnOpen);
+      void showBoardMedia(detail);
+    }
+    panel.addEventListener("toggle", showOnOpen);
+  } else {
+    void showBoardMedia(detail);
+  }
+}
 
 const localViewer = document.querySelector("[data-local-viewer]");
 if (localViewer) {

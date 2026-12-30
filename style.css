@@ -88,6 +88,8 @@ details { margin-top: .35rem; }
 summary { color: var(--accent); cursor: pointer; font-size: .95rem; font-weight: 620; }
 details > p { margin-top: .35rem; }
 .project-media { margin-top: 1rem; }
+.swimmer-photo { max-width: 31rem; }
+.swimmer-photo img { height: auto; }
 .project-media :is(img, video, iframe), video.project-media { width: 100%; border: 0; border-radius: .35rem; }
 .project-media iframe { aspect-ratio: 16 / 9; }
 .project-media figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem; }
@@ -123,6 +125,29 @@ details > p { margin-top: .35rem; }
 .media-placeholder { padding: 1.05rem 1.15rem; border: 1px dashed #a7b5a9; border-radius: .5rem; color: var(--muted); }
 .detail-photo { max-height: 35rem; width: 100%; border: 1px solid var(--line); border-radius: .5rem; object-fit: contain; }
 .board-notes { max-width: 41rem; margin-top: 1.35rem; }
+.converter-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.2rem 2rem;
+}
+.converter-figure {
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--soft);
+}
+.converter-figure img { width: 100%; height: auto; }
+.converter-figure figcaption { color: var(--muted); font-size: .85rem; }
+.converter-specs h2 { font-size: 1.2rem; }
+.converter-specs dl { margin-block: .3rem 1rem; }
+.converter-specs dl > div { padding-block: .42rem; }
+.converter-specs dl > div + div { border-top: 1px solid var(--line); }
+.converter-specs dt { font-weight: 650; }
+.converter-specs dd { margin: 0; color: var(--muted); }
+.converter-viewer { max-width: 34rem; margin-top: 1.2rem; }
+.converter-viewer .board-detail-media { margin-top: .55rem; }
+.converter-viewer .viewport { height: clamp(12rem, 36vw, 16rem); }
 .resume-document { display: block; width: 100%; height: min(72rem, 110vh); min-height: 28rem; border: 1px solid var(--line); background: white; }
 
 .viewer {
@@ -178,7 +203,8 @@ details > p { margin-top: .35rem; }
 
 @media (max-width: 44rem) {
   .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .featured { grid-template-columns: 1fr; }
+  .featured, .converter-overview { grid-template-columns: 1fr; }
+  .converter-figure { max-width: 29rem; }
 }
 @media (max-width: 31rem) {
   .wrap { width: calc(100% - 1.75rem); }

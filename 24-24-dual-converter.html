@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="24-24 dual converter board">
+  <meta name="description" content="A three-channel DC/DC board with a 24 V input and dual ±24 V rails for each sensor channel.">
   <meta name="theme-color" content="#fafaf7">
   <title>24-24 dual converter board | Theophilus James</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="board-media.mjs?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="board-media.mjs?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,12 +25,43 @@
     <header class="page-intro">
       <p class="eyebrow">Power electronics</p>
       <h1>24-24 dual converter board</h1>
-      <p>A board that brings two 24-to-24 converter circuits onto one PCB.</p>
+      <p>Three sensor channels share a nominal 24 V input. Each channel has a DC/DC module with ±24 V rails.</p>
     </header>
-    <div class="board-detail-media">
-      <p class="media-placeholder"><a href="24-24-dual-converter-v1.step">Open the V1.0 STEP model</a></p>
+    <div class="converter-overview">
+      <figure class="converter-figure">
+        <img src="24-24-component-side.png" width="984" height="704" alt="Component-side rendering of the three-channel converter PCB">
+        <figcaption>Component side of the V1.0 KiCad layout</figcaption>
+      </figure>
+      <section class="converter-specs" aria-labelledby="converter-specs-title">
+        <h2 id="converter-specs-title">Board details</h2>
+        <dl>
+          <div>
+            <dt>DC/DC modules</dt>
+            <dd>Three <a href="https://www.tracopower.com/model/thn-10-2425wir">Traco Power THN 10-2425WIR</a> modules</dd>
+          </div>
+          <div>
+            <dt>Input protection</dt>
+            <dd>One 2 A mini blade fuse per converter branch</dd>
+          </div>
+          <div>
+            <dt>Sensor connections</dt>
+            <dd>Three-pin sensor connector and a separate two-pin signal output per channel</dd>
+          </div>
+          <div>
+            <dt>Test points</dt>
+            <dd>Dedicated points for the positive rail, negative rail, and return on each channel</dd>
+          </div>
+        </dl>
+        <a href="24-24-dual-converter-v1.step">Download the V1.0 STEP model</a>
+      </section>
     </div>
-    
+    <details class="converter-viewer" data-interactive-model>
+      <summary>Interactive 3D view</summary>
+      <div class="board-detail-media">
+        <p class="media-placeholder"><a href="24-24-dual-converter-v1.step">Open the V1.0 STEP model</a></p>
+      </div>
+    </details>
+
     <template>
     <section class="viewer" id="board-viewer" aria-labelledby="viewer-title">
       <div class="viewer-top">
